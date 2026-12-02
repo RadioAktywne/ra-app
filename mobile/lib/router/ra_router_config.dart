@@ -7,6 +7,7 @@ import 'package:radioaktywne/models/recording_info.dart';
 import 'package:radioaktywne/pages/about_us_page.dart';
 import 'package:radioaktywne/pages/article_page.dart';
 import 'package:radioaktywne/pages/article_selection_page.dart';
+import 'package:radioaktywne/pages/broadcasts_page.dart';
 import 'package:radioaktywne/pages/plyta_tygodnia_page.dart';
 import 'package:radioaktywne/pages/ramowka_page.dart';
 import 'package:radioaktywne/pages/recordings_page.dart';
@@ -55,10 +56,9 @@ final raRouter = GoRouter(
           path: RaRoutes.ramowka,
           builder: (context, state) => const RamowkaPage(),
         ),
-        // TODO: Implement
         GoRoute(
           path: RaRoutes.broadcasts,
-          builder: (context, state) => _DummyPage(name: state.fullPath ?? ''),
+          builder: (context, state) => const BroadcastsPage(),
         ),
         GoRoute(
           path: RaRoutes.about,
