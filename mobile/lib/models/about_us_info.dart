@@ -1,27 +1,22 @@
-/// Information about us.
-class AboutUsInfo {
-  /// Creates an empty [AboutUsInfo] object.
-  AboutUsInfo.empty()
-      : title = '',
-        content = '';
+import 'package:radioaktywne/models/ra_json_utils.dart';
+import 'package:radioaktywne/models/ra_model.dart';
 
-  /// Creates a [AboutUsInfo] object from a given Json map.
-  AboutUsInfo.fromJson(Map<String, dynamic> jsonData)
-      : title = jsonData['title']['rendered'] as String,
-        content = jsonData['content']['rendered'] as String;
+class AboutUs extends RAModel {
+  const AboutUs({
+    required super.id,
+    required this.title,
+    required this.content,
+  });
 
-  final String content;
   final String title;
+  final String content;
+}
 
-  bool get isNotEmpty => content != '';
-
+class AboutUsFactory extends RAModelFactory<AboutUs> {
   @override
-  String toString() {
-    return '''
-    O nas {
-      title: `$title`,
-      content: `$content`,
-    }
-    ''';
-  }
+  AboutUs fromJson(Json json) => AboutUs(
+        id: json['id'] as int,
+        title: json['title']['rendered'] as String,
+        content: json['content']['rendered'] as String,
+      );
 }

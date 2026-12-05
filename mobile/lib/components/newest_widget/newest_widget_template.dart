@@ -3,8 +3,9 @@ import 'package:leancode_hooks/leancode_hooks.dart';
 import 'package:radioaktywne/components/utility/refreshable_fetch_widget.dart';
 import 'package:radioaktywne/components/utility/swipeable_card.dart';
 import 'package:radioaktywne/extensions/extensions.dart';
-import 'package:radioaktywne/resources/fetch_data.dart';
 import 'package:radioaktywne/resources/ra_page_constraints.dart';
+
+const nNewestItems = 3;
 
 /// Simple main page widget template for displaying
 /// newest articles, recordings, etc.
@@ -92,20 +93,4 @@ class NewestWidgetTemplateItem<T> {
   final String thumbnailPath;
   final String title;
   final void Function() onClick;
-}
-
-Future<Iterable<T>> fetchNewest<T>(
-    String uriBase, String endpoint, T Function(Map<String, dynamic>) fromJson,
-    {int n = 3}) {
-  final pageUri = Uri.https(
-    uriBase,
-    endpoint,
-    {
-      '_embed': true,
-      'page': 1,
-      'per_page': n,
-    }.valuesToString(),
-  );
-
-  return fetchList(pageUri, fromJson);
 }

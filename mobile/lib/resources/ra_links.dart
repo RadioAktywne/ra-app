@@ -27,6 +27,8 @@ class _RadioAktywneApi {
   String get recording => '$_api/recording';
   String get about => '$_api/pages';
   String get broadcasts => '$_api/show';
+  String get people => '$_api/member';
 
   String post(int id) => '$posts/$id';
+  String person(int id) => '$people/$id';
 }
