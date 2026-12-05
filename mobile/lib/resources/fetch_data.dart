@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:lru/lru.dart';
 import 'package:radioaktywne/network/http.dart';
 
 const _jsonHeaders = {
@@ -9,6 +10,11 @@ const _jsonHeaders = {
 };
 
 const _fetchTimeout = Duration(seconds: 7);
+
+/// Cache for JSON objects
+///
+/// TODO: adjust size
+final _objectCache = LruCache<Uri, Object>(64);
 
 /// Fetches the data from provided source [url] and bundles it into a form of
 /// an object of type [T].
@@ -24,13 +30,19 @@ Future<T> fetchObject<T>(
   Map<String, dynamic> headers = _jsonHeaders,
   dynamic onEmpty,
 }) async {
+  if (_objectCache[url] case final T stashed) {
+    return stashed;
+  }
+
   final response = await raHttpClient
       .getUri<dynamic>(url, options: Options(headers: headers))
       .timeout(timeout);
 
   onEmpty ??= <String, dynamic>{};
   final jsonData = (response.data ?? onEmpty) as Map<String, dynamic>;
-  return fromJson(jsonData);
+  final obj = fromJson(jsonData);
+  _objectCache[url] = obj as Object;
+  return obj;
 }
 
 /// Fetches the data from provided source [url] and bundles it into a form of
