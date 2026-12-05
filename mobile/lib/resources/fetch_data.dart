@@ -16,6 +16,11 @@ const _fetchTimeout = Duration(seconds: 7);
 /// TODO: adjust size
 final _objectCache = LruCache<Uri, Object>(64);
 
+/// Cache for JSON lists
+///
+/// TODO: adjust size
+final _listCache = LruCache<Uri, Iterable<Object>>(16);
+
 /// Fetches the data from provided source [url] and bundles it into a form of
 /// an object of type [T].
 ///
@@ -59,13 +64,17 @@ Future<Iterable<T>> fetchList<T>(
   Map<String, dynamic> headers = _jsonHeaders,
   dynamic onEmpty,
 }) async {
+  if (_objectCache[url] case final Iterable<T> stashed) {
+    return stashed;
+  }
+
   final response = await raHttpClient
       .getUri<dynamic>(url, options: Options(headers: headers))
       .timeout(timeout);
 
   onEmpty ??= <dynamic>[];
   final jsonData = (response.data ?? onEmpty) as List<dynamic>;
-  return jsonData.map(
-    (data) => fromJson(data as Map<String, dynamic>),
-  );
+  final list = jsonData.map((data) => fromJson(data as Map<String, dynamic>));
+  _listCache[url] = list as Iterable<Object>;
+  return list;
 }
