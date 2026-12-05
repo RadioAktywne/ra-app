@@ -4,7 +4,7 @@ import 'package:leancode_hooks/leancode_hooks.dart';
 import 'package:logging/logging.dart';
 import 'package:radioaktywne/components/utility/lazy_loaded_grid_view.dart';
 import 'package:radioaktywne/extensions/extensions.dart';
-import 'package:radioaktywne/models/recording_info.dart';
+import 'package:radioaktywne/models/broadcast_info.dart';
 import 'package:radioaktywne/ra_logger.dart';
 import 'package:radioaktywne/resources/fetch_data.dart';
 import 'package:radioaktywne/resources/ra_links.dart';
@@ -19,7 +19,7 @@ class BroadcastsPage extends HookWidget {
 
   final int perPage;
 
-  Uri _allRecordingsUrl(int page) => Uri.https(
+  Uri _allBroadcastsUrl(int page) => Uri.https(
         RaApi.baseUrl,
         RaApi.endpoints.broadcasts,
         {
@@ -29,33 +29,32 @@ class BroadcastsPage extends HookWidget {
         }.valuesToString(),
       );
 
-  Uri _singleRecordingUrl(String id) =>
+  Uri _singleBroadcastUrl(String id) =>
       Uri.https(RaApi.baseUrl, '${RaApi.endpoints.broadcasts}/$id');
 
-  Future<List<RecordingInfo>> fetchPage(int page) async {
-    final pageUrl = _allRecordingsUrl(page);
-    final recordings = await fetchList(pageUrl, RecordingInfo.fromJson);
+  Future<List<BroadcastInfo>> fetchPage(int page) async {
+    final pageUrl = _allBroadcastsUrl(page);
+    final broadcasts = await fetchList(pageUrl, BroadcastInfo.fromJson);
 
-    final recordingDetails = {for (final rec in recordings) rec.id: rec};
+    final broadcastDetails = {for (final br in broadcasts) br.id: br};
     // small data redundancy, should be offset by increase in search speed
 
-    final thumbnailFutures = recordings.map((recording) {
+    final thumbnailFutures = broadcasts.map((broadcast) {
       Future<void> fetchThumbnail() async {
         try {
-          final thumbnailPath = recording.thumbnailPath.isEmpty
+          final thumbnailPath = broadcast.thumbnailPath.isEmpty
               ? ''
               : await fetchObject(
-                  _singleRecordingUrl(recording.thumbnailPath),
+                  _singleBroadcastUrl(broadcast.thumbnailPath),
                   // Get image in 'medium_large' size if it exists, else full size
-                  (jsonData) => ((jsonData['media_details']['sizes']
-                              ['medium_large'] ??
-                          jsonData['media_details']['sizes']
-                              ['full'])['source_url'] ??
+                  (jsonData) => ((jsonData['wp:attachment'][0]['href']) ??
+                      // jsonData['media_details']['sizes']
+                      //     ['full'])['source_url'] ??
                       RaApi.defaultImageUrl) as String,
                 );
 
-          recordingDetails.update(
-            recording.id,
+          broadcastDetails.update(
+            broadcast.id,
             (details) => details..thumbnailPath = thumbnailPath,
           );
         } catch (e, stackTrace) {
@@ -70,19 +69,19 @@ class BroadcastsPage extends HookWidget {
     // Await all asynchronous calls at the same time
     await Future.wait(thumbnailFutures);
 
-    return recordingDetails.values.toList();
+    return broadcastDetails.values.toList();
   }
 
   @override
   Widget build(BuildContext context) {
     return LazyLoadedGridView(
       fetchPage: fetchPage,
-      itemBuilder: (recording) => LazyLoadedGridViewItem(
-        title: recording.title,
-        thumbnailPath: recording.thumbnailPath,
+      itemBuilder: (broadcast) => LazyLoadedGridViewItem(
+        title: broadcast.title,
+        thumbnailPath: broadcast.thumbnailPath,
       ),
       onItemTap: (recording, index) => context.push(
-        RaRoutes.recordingId(recording.id),
+        RaRoutes.broadcastId(recording.id),
         extra: recording,
       ),
     );
