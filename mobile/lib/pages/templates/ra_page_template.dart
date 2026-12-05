@@ -14,20 +14,20 @@ class RaPageTemplate<T> extends StatelessWidget {
   const RaPageTemplate({
     super.key,
     required this.onFetch,
-    required this.defaultData,
-    required this.hasData,
     required this.itemBuilder,
     this.imageBuilder,
+    this.defaultData,
+    this.hasData,
   });
 
   /// Function to fetch the page data.
   final AsyncValueGetter<T> onFetch;
 
   /// Default data to be displayed before the page fully loads.
-  final T defaultData;
+  final T? defaultData;
 
   /// Function to determine if the fetched data is proper.
-  final bool Function(T) hasData;
+  final bool Function(T?)? hasData;
 
   /// Function that transforms fetched elements of type [T]
   /// into [RaPageTemplateItem]s to be displayed.
@@ -63,7 +63,7 @@ class RaPageTemplate<T> extends StatelessWidget {
                   AspectRatio(
                     aspectRatio: 1,
                     child: imageBuilder?.call(context, item) ??
-                        RaImage(imageUrl: currentItem.imagePath!),
+                        RAImageWidget(imageUrl: currentItem.imagePath!),
                   ),
                 if (currentItem.imagePath == null && imageBuilder != null)
                   AspectRatio(

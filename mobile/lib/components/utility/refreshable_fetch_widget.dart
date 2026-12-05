@@ -16,16 +16,13 @@ typedef AsyncValueGetter<T> = Future<T> Function();
 class RefreshableFetchWidget<T> extends HookWidget {
   const RefreshableFetchWidget({
     super.key,
-    required this.defaultData,
     required this.onFetch,
     required this.loadingBuilder,
     required this.errorBuilder,
     required this.builder,
-    required this.hasData,
+    this.defaultData,
+    this.hasData,
   });
-
-  /// The default value of the data that is going to be fetched.
-  final T defaultData;
 
   /// An async source of the data.
   ///
@@ -43,12 +40,15 @@ class RefreshableFetchWidget<T> extends HookWidget {
   /// successfully loading the data.
   final Widget Function(BuildContext, T) builder;
 
+  /// The default value of the data that is going to be fetched.
+  final T? defaultData;
+
   /// Determines if the data was successfully loaded.
-  final bool Function(T) hasData;
+  final bool Function(T?)? hasData;
 
   @override
   Widget build(BuildContext context) {
-    final data = _useRefreshableFetchController(defaultData, onFetch);
+    final data = _useRefreshableFetchController<T>(defaultData, onFetch);
 
     return RaRefreshIndicator(
       onRefresh: () async => data.state.value = await onFetch(),
@@ -64,8 +64,11 @@ class RefreshableFetchWidget<T> extends HookWidget {
     BuildContext context,
     _RefreshableFetchController<T> data,
   ) {
-    if (hasData(data.state.value)) {
-      return builder(context, data.state.value);
+    final value = data.state.value;
+    final check = hasData ?? (v) => v != null;
+
+    if (value != null && check(value)) {
+      return builder(context, value);
     }
     return errorBuilder(context);
   }
@@ -81,10 +84,10 @@ class RefreshableFetchWidget<T> extends HookWidget {
 ///
 /// [fetchFunction] - function for fetching and re-fetching data
 _RefreshableFetchController<T> _useRefreshableFetchController<T>(
-  T defaultValue,
+  T? defaultValue,
   AsyncValueGetter<T> fetchFunction,
 ) {
-  final state = useState(defaultValue);
+  final state = useState<T?>(defaultValue);
   final future = useMemoized(fetchFunction);
   final snapshot = useFuture(future);
 
@@ -113,6 +116,6 @@ class _RefreshableFetchController<T> {
     required this.snapshot,
   });
 
-  final ValueNotifier<T> state;
+  final ValueNotifier<T?> state;
   final AsyncSnapshot<T> snapshot;
 }

@@ -1,56 +1,28 @@
-import 'package:audio_service/audio_service.dart';
-import 'package:flutter/cupertino.dart';
-import 'package:radioaktywne/extensions/extensions.dart';
+import 'package:radioaktywne/models/ra_json_utils.dart';
+import 'package:radioaktywne/models/ra_media.dart';
+import 'package:radioaktywne/models/ra_model.dart';
 
-class BroadcastInfo {
-  BroadcastInfo({
-    required this.id,
+class Broadcast extends RAModelWithImage {
+  const Broadcast({
+    required super.id,
+    required super.image,
     required this.title,
-    required this.thumbnailPath,
-    required this.fullImagePath,
     required this.description,
   });
 
-  BroadcastInfo.fromJson(Map<String, dynamic> jsonData)
-      : id = jsonData['id'] as int,
-        title = jsonData['acf']['title'] as String,
-        thumbnailPath = jsonData['acf']['image'].toString(),
-        fullImagePath = jsonData['acf']['image'].toString(),
-        description = jsonData['acf']['description'] as String;
-
-  BroadcastInfo.empty()
-      : id = -1,
-        title = '',
-        thumbnailPath = '',
-        fullImagePath = '',
-        description = '';
-
-  final int id;
   final String title;
-  String thumbnailPath;
-  String fullImagePath;
-  String description;
+  final String description;
 
-  MediaItem getMediaItem(BuildContext context) => MediaItem(
-        id: id.toString(),
-        title: title,
-        artist: context.l10n.noStreamTitle,
-        artUri: Uri.parse(thumbnailPath),
-        extras: {'description': description},
-      );
+  String get thumbnailPath => image.smallest;
+  String get imagePath => image.largest;
+}
 
-  bool get isNotEmpty => id != -1;
-
+class BroadcastFactory extends RAModelWithImageFactory<Broadcast> {
   @override
-  String toString() {
-    return '''
-BroadcastInfo {
-  id=$id,
-  title=$title,
-  thumbnailPath=$thumbnailPath,
-  fullImagePath=$fullImagePath,
-  description=$description,
-  description=$description,
-}''';
-  }
+  Broadcast fromJson(Json json, Json? imageJson) => Broadcast(
+        id: json['id'] as int,
+        title: json['acf']['title'] as String,
+        description: json['acf']['description'] as String,
+        image: RAImage.fromJson(json, imageJson),
+      );
 }

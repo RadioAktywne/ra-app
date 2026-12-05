@@ -21,9 +21,9 @@ class RamowkaPage extends StatelessWidget {
   /// Fetch function timeout.
   final Duration timeout;
 
-  Future<Map<Day, List<RamowkaInfo>>> _fetchRamowka() async {
+  Future<Map<Day, List<Ramowka>>> _fetchRamowka() async {
     final ramowka = await fetchRamowka();
-    final result = <Day, List<RamowkaInfo>>{};
+    final result = <Day, List<Ramowka>>{};
 
     for (final elem in ramowka) {
       result.update(
@@ -49,10 +49,8 @@ class RamowkaPage extends StatelessWidget {
       color: context.colors.backgroundLight,
       child: RefreshableFetchWidget(
         onFetch: _fetchRamowka,
-        defaultData: const <Day, List<RamowkaInfo>>{},
         loadingBuilder: (_, __) => const RaProgressIndicator(),
         errorBuilder: (_) => const RaErrorPage(),
-        hasData: (ramowka) => ramowka.isNotEmpty,
         builder: (context, ramowka) => ListView.separated(
           padding: RaPageConstraints.outerWidgetPagePadding.copyWith(
             top: RaPageConstraints.pagePaddingValue,
@@ -61,7 +59,7 @@ class RamowkaPage extends StatelessWidget {
           itemCount: Day.values.length,
           itemBuilder: (context, index) {
             final currentDay = Day.byIndex(index);
-            final ramowkaForDay = ramowka[currentDay] ?? [RamowkaInfo.empty()];
+            final ramowkaForDay = ramowka[currentDay] ?? [Ramowka.empty()];
             return ColorShadowedCard(
               header: Padding(
                 padding: const EdgeInsets.only(

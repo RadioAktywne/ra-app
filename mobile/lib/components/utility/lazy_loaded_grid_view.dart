@@ -214,8 +214,10 @@ class LazyLoadedGridViewItem {
   const LazyLoadedGridViewItem({
     required this.title,
     required this.thumbnailPath,
+    this.subtitle,
   });
 
   final String title;
   final String thumbnailPath;
+  final String? subtitle;
 }
