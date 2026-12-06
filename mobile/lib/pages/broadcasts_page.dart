@@ -30,7 +30,7 @@ class BroadcastsPage extends HookWidget {
       );
 
   Uri _singleBroadcastUrl(String id) =>
-      Uri.https(RaApi.baseUrl, '${RaApi.endpoints.broadcasts}/$id');
+      Uri.https(RaApi.baseUrl, '${RaApi.endpoints.media}/$id');
 
   Future<List<BroadcastInfo>> fetchPage(int page) async {
     final pageUrl = _allBroadcastsUrl(page);
@@ -47,9 +47,10 @@ class BroadcastsPage extends HookWidget {
               : await fetchObject(
                   _singleBroadcastUrl(broadcast.thumbnailPath),
                   // Get image in 'medium_large' size if it exists, else full size
-                  (jsonData) => ((jsonData['wp:attachment'][0]['href']) ??
-                      // jsonData['media_details']['sizes']
-                      //     ['full'])['source_url'] ??
+                  (jsonData) => ((jsonData['media_details']['sizes']
+                              ['medium_large'] ??
+                          jsonData['media_details']['sizes']
+                              ['full'])['source_url'] ??
                       RaApi.defaultImageUrl) as String,
                 );
 
