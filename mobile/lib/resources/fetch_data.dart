@@ -1,9 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
-import 'package:logging/logging.dart';
 import 'package:radioaktywne/network/http.dart';
-import 'package:radioaktywne/ra_logger.dart';
 
 const _jsonHeaders = {
   'Content-type': 'application/json',
@@ -55,8 +53,6 @@ Future<Iterable<T>> fetchList<T>(
 
   onEmpty ??= <dynamic>[];
   final jsonData = (response.data ?? onEmpty) as List<dynamic>;
-  jsonData.forEach((a) => RALogger.log(Level.WARNING, a.toString()));
-  // RALogger.log(Level.WARNING, jsonData);
   return jsonData.map(
     (data) => fromJson(data as Map<String, dynamic>),
   );
