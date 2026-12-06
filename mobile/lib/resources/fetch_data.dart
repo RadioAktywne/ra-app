@@ -64,7 +64,7 @@ Future<Iterable<T>> fetchList<T>(
   Map<String, dynamic> headers = _jsonHeaders,
   dynamic onEmpty,
 }) async {
-  if (_objectCache[url] case final Iterable<T> stashed) {
+  if (_listCache[url] case final Iterable<T> stashed) {
     return stashed;
   }
 
