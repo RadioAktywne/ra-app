@@ -59,7 +59,6 @@ class BroadcastsPage extends HookWidget {
             (details) => details..thumbnailPath = thumbnailPath,
           );
         } catch (e, stackTrace) {
-          // TODO: just skip faulty audition?
           RALogger.log(Level.WARNING, '$stackTrace: $e');
         }
       }
@@ -81,9 +80,9 @@ class BroadcastsPage extends HookWidget {
         title: broadcast.title,
         thumbnailPath: broadcast.thumbnailPath,
       ),
-      onItemTap: (recording, index) => context.push(
-        RaRoutes.broadcastId(recording.id),
-        extra: recording,
+      onItemTap: (broadcast, index) => context.push(
+        RaRoutes.broadcastId(broadcast.id),
+        extra: broadcast,
       ),
     );
   }

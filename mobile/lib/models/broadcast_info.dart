@@ -9,7 +9,6 @@ class BroadcastInfo {
     required this.thumbnailPath,
     required this.fullImagePath,
     required this.description,
-    required this.duration,
   });
 
   BroadcastInfo.fromJson(Map<String, dynamic> jsonData)
@@ -17,7 +16,6 @@ class BroadcastInfo {
         title = jsonData['acf']['title'] as String,
         thumbnailPath = jsonData['acf']['image'].toString(),
         fullImagePath = jsonData['acf']['image'].toString(),
-        duration = Duration.zero,
         description = jsonData['acf']['description'] as String;
 
   BroadcastInfo.empty()
@@ -25,21 +23,18 @@ class BroadcastInfo {
         title = '',
         thumbnailPath = '',
         fullImagePath = '',
-        description = '',
-        duration = Duration.zero;
+        description = '';
 
   final int id;
   final String title;
   String thumbnailPath;
   String fullImagePath;
   String description;
-  Duration duration;
 
   MediaItem getMediaItem(BuildContext context) => MediaItem(
         id: id.toString(),
         title: title,
         artist: context.l10n.noStreamTitle,
-        duration: duration,
         artUri: Uri.parse(thumbnailPath),
         extras: {'description': description},
       );
@@ -55,7 +50,6 @@ BroadcastInfo {
   thumbnailPath=$thumbnailPath,
   fullImagePath=$fullImagePath,
   description=$description,
-  duration=$duration,
   description=$description,
 }''';
   }

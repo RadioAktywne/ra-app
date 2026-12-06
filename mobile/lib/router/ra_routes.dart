@@ -8,11 +8,12 @@ abstract class RaRoutes {
   static const radioPeople = '/radioPeople';
   static const ramowka = '/ramowka';
   static const broadcasts = '/broadcasts';
+  static const broadcast = '/broadcast/:id';
   static const about = '/about';
   static const article = '/article/:id';
   static const recording = '/recording/:id';
 
   static String articleId(int id) => '/article/$id';
   static String recordingId(int id) => '/recording/$id';
-  static String broadcastId(int id) => '/broadcasts/$id';
+  static String broadcastId(int id) => '/broadcast/$id';
 }

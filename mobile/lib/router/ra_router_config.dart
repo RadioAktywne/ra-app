@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:radioaktywne/components/ra_navigation_shell.dart';
 import 'package:radioaktywne/extensions/themes.dart';
 import 'package:radioaktywne/main.dart';
+import 'package:radioaktywne/models/broadcast_info.dart';
 import 'package:radioaktywne/models/recording_info.dart';
 import 'package:radioaktywne/pages/about_us_page.dart';
 import 'package:radioaktywne/pages/article_page.dart';
@@ -11,6 +12,7 @@ import 'package:radioaktywne/pages/broadcasts_page.dart';
 import 'package:radioaktywne/pages/plyta_tygodnia_page.dart';
 import 'package:radioaktywne/pages/ramowka_page.dart';
 import 'package:radioaktywne/pages/recordings_page.dart';
+import 'package:radioaktywne/pages/single_broadcast_page.dart';
 import 'package:radioaktywne/pages/single_recording_page.dart';
 import 'package:radioaktywne/router/ra_routes.dart';
 
@@ -61,27 +63,13 @@ final raRouter = GoRouter(
           builder: (context, state) => const BroadcastsPage(),
         ),
         GoRoute(
+          path: RaRoutes.broadcast,
+          builder: (context, state) =>
+              SingleBroadcastPage(broadcast: state.extra! as BroadcastInfo),
+        ),
+        GoRoute(
           path: RaRoutes.about,
           builder: (context, state) => const AboutUsPage(),
-        ),
-        // TODO: Implement
-        GoRoute(
-          path: RaRoutes.radioPeople,
-          builder: (context, state) => _DummyPage(name: state.fullPath ?? ''),
-        ),
-        GoRoute(
-          path: RaRoutes.ramowka,
-          builder: (context, state) => const RamowkaPage(),
-        ),
-        // TODO: Implement
-        GoRoute(
-          path: RaRoutes.broadcasts,
-          builder: (context, state) => _DummyPage(name: state.fullPath ?? ''),
-        ),
-        // TODO: Implement
-        GoRoute(
-          path: RaRoutes.about,
-          builder: (context, state) => _DummyPage(name: state.fullPath ?? ''),
         ),
       ],
       builder: (context, state, child) =>
