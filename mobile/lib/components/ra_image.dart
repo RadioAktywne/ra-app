@@ -3,6 +3,7 @@ import 'dart:ui';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:lru/lru.dart';
 import 'package:radioaktywne/components/utility/ra_progress_indicator.dart';
 import 'package:radioaktywne/extensions/extensions.dart';
 import 'package:radioaktywne/network/http.dart';
@@ -51,6 +52,11 @@ class RaNetworkImageProvider extends ImageProvider<RaNetworkImageProvider> {
 
   final String url;
 
+  /// Cache for fetched images
+  ///
+  /// TODO: adjust size
+  static final _cache = LruCache<String, Uint8List>(32);
+
   @override
   Future<RaNetworkImageProvider> obtainKey(
     ImageConfiguration configuration,
@@ -73,11 +79,13 @@ class RaNetworkImageProvider extends ImageProvider<RaNetworkImageProvider> {
     RaNetworkImageProvider key,
     ImageDecoderCallback decode,
   ) async {
+    if (_cache[url] case final Uint8List stashed) {
+      return decode(await ImmutableBuffer.fromUint8List(stashed));
+    }
+
     final response = await raHttpClient.get<List<int>>(
       key.url,
-      options: Options(
-        responseType: ResponseType.bytes,
-      ),
+      options: Options(responseType: ResponseType.bytes),
     );
 
     if (response.data == null) {
@@ -85,7 +93,7 @@ class RaNetworkImageProvider extends ImageProvider<RaNetworkImageProvider> {
     }
 
     final bytes = Uint8List.fromList(response.data!);
-
+    _cache[key.url] = bytes;
     return decode(await ImmutableBuffer.fromUint8List(bytes));
   }
 

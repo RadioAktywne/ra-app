@@ -31,9 +31,9 @@ abstract class RAColors {
   static RAColors ofBrightness(Brightness brightness) {
     switch (brightness) {
       case Brightness.light:
-        return const ColorsLight();
+        return const _RAColorsLight();
       case Brightness.dark:
-        return const ColorsLight();
+        return const _RAColorsLight();
     }
   }
 
@@ -54,8 +54,8 @@ abstract class RAColors {
   RAColor get blackShadow;
 }
 
-class ColorsLight extends RAColors {
-  const ColorsLight() : super._();
+class _RAColorsLight extends RAColors {
+  const _RAColorsLight() : super._();
   // backgrounds
   @override
   RAColor get backgroundLight => const RAColor._(0xFFFFF4DB);
