@@ -33,7 +33,6 @@ Future<T> fetchObject<T>(
   T Function(Map<String, dynamic>) fromJson, {
   Duration timeout = _fetchTimeout,
   Map<String, dynamic> headers = _jsonHeaders,
-  dynamic onEmpty,
 }) async {
   if (_objectCache[url] case final T stashed) {
     return stashed;
@@ -43,8 +42,7 @@ Future<T> fetchObject<T>(
       .getUri<dynamic>(url, options: Options(headers: headers))
       .timeout(timeout);
 
-  onEmpty ??= <String, dynamic>{};
-  final jsonData = (response.data ?? onEmpty) as Map<String, dynamic>;
+  final jsonData = response.data as Map<String, dynamic>;
   final obj = fromJson(jsonData);
   _objectCache[url] = obj as Object;
   return obj;
@@ -62,7 +60,6 @@ Future<Iterable<T>> fetchList<T>(
   T Function(Map<String, dynamic>) fromJson, {
   Duration timeout = _fetchTimeout,
   Map<String, dynamic> headers = _jsonHeaders,
-  dynamic onEmpty,
 }) async {
   if (_listCache[url] case final Iterable<T> stashed) {
     return stashed;
@@ -72,8 +69,7 @@ Future<Iterable<T>> fetchList<T>(
       .getUri<dynamic>(url, options: Options(headers: headers))
       .timeout(timeout);
 
-  onEmpty ??= <dynamic>[];
-  final jsonData = (response.data ?? onEmpty) as List<dynamic>;
+  final jsonData = response.data as List<dynamic>;
   final list = jsonData.map((data) => fromJson(data as Map<String, dynamic>));
   _listCache[url] = list as Iterable<Object>;
   return list;

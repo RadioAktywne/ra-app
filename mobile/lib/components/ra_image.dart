@@ -55,7 +55,7 @@ class RaNetworkImageProvider extends ImageProvider<RaNetworkImageProvider> {
   /// Cache for fetched images
   ///
   /// TODO: adjust size
-  static final _cache = LruCache<String, Codec>(32);
+  static final _cache = LruCache<String, Uint8List>(32);
 
   @override
   Future<RaNetworkImageProvider> obtainKey(
@@ -79,8 +79,8 @@ class RaNetworkImageProvider extends ImageProvider<RaNetworkImageProvider> {
     RaNetworkImageProvider key,
     ImageDecoderCallback decode,
   ) async {
-    if (_cache[url] case final Codec stashed) {
-      return stashed;
+    if (_cache[url] case final Uint8List stashed) {
+      return decode(await ImmutableBuffer.fromUint8List(stashed));
     }
 
     final response = await raHttpClient.get<List<int>>(
@@ -93,9 +93,8 @@ class RaNetworkImageProvider extends ImageProvider<RaNetworkImageProvider> {
     }
 
     final bytes = Uint8List.fromList(response.data!);
-    final codec = decode(await ImmutableBuffer.fromUint8List(bytes));
-    _cache[key.url] = await codec;
-    return codec;
+    _cache[key.url] = bytes;
+    return decode(await ImmutableBuffer.fromUint8List(bytes));
   }
 
   @override
