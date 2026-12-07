@@ -1,11 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
-import 'package:logging/logging.dart';
 import 'package:radioaktywne/extensions/extensions.dart';
 import 'package:radioaktywne/models/about_us_info.dart';
 import 'package:radioaktywne/pages/templates/ra_page_template.dart';
-import 'package:radioaktywne/ra_logger.dart';
 import 'package:radioaktywne/resources/fetch_data.dart';
 import 'package:radioaktywne/resources/ra_links.dart';
 import 'package:radioaktywne/resources/resources.dart';
@@ -50,7 +48,8 @@ class AboutUsPage extends StatelessWidget {
       hasData: (aboutUsInfo) => aboutUsInfo.isNotEmpty,
       itemBuilder: (aboutUsInfo) => RaPageTemplateItem(
         imagePath: 'assets/RA_logo/RA_logo.png',
-        content: aboutUsInfo.content,
+        title: aboutUsInfo.title,
+        content: '<b>${aboutUsInfo.content}</b>',
       ),
     );
   }
