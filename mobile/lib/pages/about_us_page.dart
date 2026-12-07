@@ -47,7 +47,7 @@ class AboutUsPage extends StatelessWidget {
       defaultData: AboutUsInfo.empty(),
       hasData: (aboutUsInfo) => aboutUsInfo.isNotEmpty,
       itemBuilder: (aboutUsInfo) => RaPageTemplateItem(
-        imagePath: 'assets/RA_logo/RA_logo.png',
+        imagePath: 'assets/RA_logo/RA_logo_square_2500px.png',
         title: aboutUsInfo.title,
         content: '<b>${aboutUsInfo.content}</b>',
       ),
