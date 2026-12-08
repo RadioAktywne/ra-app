@@ -5,6 +5,18 @@ import 'package:flutter/material.dart';
 import 'package:radioaktywne/resources/colors.dart';
 
 class RATheme {
+  static ThemeData of(BuildContext context) =>
+      ofBrightness(context, Theme.of(context).brightness);
+
+  static ThemeData ofBrightness(BuildContext context, Brightness brightness) {
+    switch (brightness) {
+      case Brightness.light:
+        return light(context);
+      case Brightness.dark:
+        return dark(context);
+    }
+  }
+
   static ThemeData light(BuildContext context) {
     return _build(
       context: context,
@@ -12,7 +24,7 @@ class RATheme {
       secondary: RAColors.of(context).backgroundDarkSecondary,
       lighterText: RAColors.of(context).highlightGreen,
       darkerText: RAColors.of(context).highlightGreen,
-      surface: RAColors.of(context).backgroundDarkSecondary,
+      surface: RAColors.of(context).backgroundLight,
       background: RAColors.of(context).backgroundLight,
       error: RAColors.of(context).highlightRed,
       onError: RAColors.of(context).highlightGreen,
@@ -27,7 +39,7 @@ class RATheme {
       secondary: RAColors.of(context).backgroundDarkSecondary,
       lighterText: RAColors.of(context).highlightGreen,
       darkerText: RAColors.of(context).highlightGreen,
-      surface: RAColors.of(context).backgroundDarkSecondary,
+      surface: RAColors.of(context).backgroundLight,
       background: RAColors.of(context).backgroundLight,
       error: RAColors.of(context).highlightRed,
       onError: RAColors.of(context).highlightGreen,

@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:dio/dio.dart';
+import 'package:lru/lru.dart';
 import 'package:radioaktywne/network/http.dart';
 
 const _jsonHeaders = {
@@ -9,6 +10,16 @@ const _jsonHeaders = {
 };
 
 const _fetchTimeout = Duration(seconds: 7);
+
+/// Cache for JSON objects
+///
+/// TODO: adjust size
+final _objectCache = LruCache<Uri, Object>(64);
+
+/// Cache for JSON lists
+///
+/// TODO: adjust size
+final _listCache = LruCache<Uri, Iterable<Object>>(16);
 
 /// Fetches the data from provided source [url] and bundles it into a form of
 /// an object of type [T].
@@ -22,15 +33,19 @@ Future<T> fetchObject<T>(
   T Function(Map<String, dynamic>) fromJson, {
   Duration timeout = _fetchTimeout,
   Map<String, dynamic> headers = _jsonHeaders,
-  dynamic onEmpty,
 }) async {
+  if (_objectCache[url] case final T stashed) {
+    return stashed;
+  }
+
   final response = await raHttpClient
       .getUri<dynamic>(url, options: Options(headers: headers))
       .timeout(timeout);
 
-  onEmpty ??= <String, dynamic>{};
-  final jsonData = (response.data ?? onEmpty) as Map<String, dynamic>;
-  return fromJson(jsonData);
+  final jsonData = response.data as Map<String, dynamic>;
+  final obj = fromJson(jsonData);
+  _objectCache[url] = obj as Object;
+  return obj;
 }
 
 /// Fetches the data from provided source [url] and bundles it into a form of
@@ -45,15 +60,17 @@ Future<Iterable<T>> fetchList<T>(
   T Function(Map<String, dynamic>) fromJson, {
   Duration timeout = _fetchTimeout,
   Map<String, dynamic> headers = _jsonHeaders,
-  dynamic onEmpty,
 }) async {
+  if (_listCache[url] case final Iterable<T> stashed) {
+    return stashed;
+  }
+
   final response = await raHttpClient
       .getUri<dynamic>(url, options: Options(headers: headers))
       .timeout(timeout);
 
-  onEmpty ??= <dynamic>[];
-  final jsonData = (response.data ?? onEmpty) as List<dynamic>;
-  return jsonData.map(
-    (data) => fromJson(data as Map<String, dynamic>),
-  );
+  final jsonData = response.data as List<dynamic>;
+  final list = jsonData.map((data) => fromJson(data as Map<String, dynamic>));
+  _listCache[url] = list as Iterable<Object>;
+  return list;
 }

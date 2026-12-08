@@ -37,6 +37,7 @@ dependencies:
   # just_audio_background: ^0.0.1-beta.13
   leancode_hooks: ^0.1.1
   logging: ^1.3.0
+  lru: ^1.0.3
   provider: ^6.1.2
   rxdart: ^0.28.0
   simple_animations: ^5.0.2
