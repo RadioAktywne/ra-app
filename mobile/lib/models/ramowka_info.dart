@@ -1,47 +1,57 @@
 import 'package:radioaktywne/extensions/extensions.dart';
+import 'package:radioaktywne/models/ra_json_utils.dart';
+import 'package:radioaktywne/models/ra_model.dart';
 import 'package:radioaktywne/resources/resources.dart';
 
-/// Information about a single Ramowka entry.
-class RamowkaInfo implements Comparable<RamowkaInfo> {
-  /// Creates an empty [RamowkaInfo] object.
-  RamowkaInfo.empty()
+class Ramowka extends RAModel implements Comparable<Ramowka> {
+  const Ramowka({
+    required super.id,
+    required this.title,
+    required this.startTime,
+    required this.endTime,
+    required this.day,
+    required this.broadcastId,
+  });
+
+  Ramowka.empty()
       : title = '',
         startTime = '',
         endTime = '',
-        day = Day.today();
-
-  /// Creates a [RamowkaInfo] object from a given Json map.
-  RamowkaInfo.fromJson(Map<String, dynamic> jsonData)
-      : title = parseTitle(jsonData['title']['rendered'] as String),
-        startTime = parseTime(jsonData['acf']['start_time'] as String),
-        endTime = parseTime(jsonData['acf']['end_time'] as String),
-        day = Day.fromString(jsonData['acf']['day'] as String);
+        day = Day.today(),
+        broadcastId = -1,
+        super(id: -1);
 
   final String title;
   final String startTime;
   final String endTime;
   final Day day;
+  final int broadcastId;
 
-  /// Parses time string to the required format
-  static String parseTime(String time) => time.removeTrailing('0').removeTrailing(':');
+  @override
+  int compareTo(Ramowka other) => startTime.compareTo(other.startTime);
+}
 
-  /// Parses title string to the required format
-  static String parseTitle(String title) => htmlUnescape.convert(
-        title.replaceFirst('(Replay)', ' - powtórka').replaceFirst('(Live)', ''),
+class RamowkaFactory extends RAModelFactory<Ramowka> {
+  @override
+  Ramowka fromJson(Json json) => Ramowka(
+        id: json['id'] as int,
+        title: _parseTitle(json['title']['rendered'] as String),
+        startTime: _parseTime(json['acf']['start_time'] as String),
+        endTime: _parseTime(json['acf']['end_time'] as String),
+        day: Day.fromString(json['acf']['day'] as String),
+        broadcastId: json['acf']['show'] as int,
       );
 
-  @override
-  String toString() {
-    return '''
-    Ramowka(
-      title: `$title`, 
-      startTime: `$startTime`, 
-      endTime: `$endTime`,
-      day: `$day`
-    )
-    ''';
-  }
+  /// Parses time string to the required format
+  static String _parseTime(String time) =>
+      time.removeTrailing('0').removeTrailing(':');
 
-  @override
-  int compareTo(RamowkaInfo other) => startTime.compareTo(other.startTime);
+  /// Parses title string to the required format
+  ///
+  /// TODO: get from l10n + decide if this should be done at all
+  static String _parseTitle(String title) => htmlUnescape.convert(
+        title
+            .replaceFirst('(Replay)', ' - powtórka')
+            .replaceFirst('(Live)', ''),
+      );
 }

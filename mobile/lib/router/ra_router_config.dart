@@ -3,17 +3,17 @@ import 'package:go_router/go_router.dart';
 import 'package:radioaktywne/components/ra_navigation_shell.dart';
 import 'package:radioaktywne/extensions/themes.dart';
 import 'package:radioaktywne/main.dart';
-import 'package:radioaktywne/models/broadcast_info.dart';
-import 'package:radioaktywne/models/recording_info.dart';
 import 'package:radioaktywne/pages/about_us_page.dart';
 import 'package:radioaktywne/pages/article_page.dart';
-import 'package:radioaktywne/pages/article_selection_page.dart';
+import 'package:radioaktywne/pages/articles_page.dart';
+import 'package:radioaktywne/pages/broadcast_page.dart';
 import 'package:radioaktywne/pages/broadcasts_page.dart';
 import 'package:radioaktywne/pages/plyta_tygodnia_page.dart';
+import 'package:radioaktywne/pages/radio_people_page.dart';
+import 'package:radioaktywne/pages/radio_person_page.dart';
 import 'package:radioaktywne/pages/ramowka_page.dart';
+import 'package:radioaktywne/pages/recording_page.dart';
 import 'package:radioaktywne/pages/recordings_page.dart';
-import 'package:radioaktywne/pages/single_broadcast_page.dart';
-import 'package:radioaktywne/pages/single_recording_page.dart';
 import 'package:radioaktywne/router/ra_routes.dart';
 
 final raRouter = GoRouter(
@@ -36,23 +36,16 @@ final raRouter = GoRouter(
         GoRoute(
           path: RaRoutes.recording,
           builder: (context, state) =>
-              SingleRecordingPage(rec: state.extra! as RecordingInfo),
+              RecordingPage(id: int.parse(state.pathParameters['id']!)),
         ),
         GoRoute(
           path: RaRoutes.articles,
-          builder: (context, state) => const ArticleSelectionPage(),
+          builder: (context, state) => const ArticlesPage(),
         ),
         GoRoute(
           path: RaRoutes.article,
-
-          /// We assume that the article ID is always provided by the caller
           builder: (context, state) =>
               ArticlePage(id: int.parse(state.pathParameters['id']!)),
-        ),
-        // TODO: Implement
-        GoRoute(
-          path: RaRoutes.radioPeople,
-          builder: (context, state) => _DummyPage(name: state.fullPath ?? ''),
         ),
         GoRoute(
           path: RaRoutes.ramowka,
@@ -65,11 +58,24 @@ final raRouter = GoRouter(
         GoRoute(
           path: RaRoutes.broadcast,
           builder: (context, state) =>
-              SingleBroadcastPage(broadcast: state.extra! as BroadcastInfo),
+              BroadcastPage(id: int.parse(state.pathParameters['id']!)),
         ),
         GoRoute(
           path: RaRoutes.about,
           builder: (context, state) => const AboutUsPage(),
+        ),
+        GoRoute(
+          path: RaRoutes.radioPeople,
+          builder: (context, state) => const RadioPeoplePage(),
+        ),
+        GoRoute(
+          path: RaRoutes.radioPerson,
+          builder: (context, state) =>
+              RadioPersonPage(id: int.parse(state.pathParameters['id']!)),
+        ),
+        GoRoute(
+          path: RaRoutes.ramowka,
+          builder: (context, state) => const RamowkaPage(),
         ),
       ],
       builder: (context, state, child) =>

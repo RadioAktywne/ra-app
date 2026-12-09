@@ -1,35 +1,30 @@
-/// Information about a single Plyta tygodnia.
-class PlytaTygodniaInfo {
-  /// Creates an empty [PlytaTygodniaInfo] object.
-  PlytaTygodniaInfo.empty()
-      : artist = '',
-        title = '',
-        description = '',
-        imageTag = '';
+import 'package:radioaktywne/models/ra_json_utils.dart';
+import 'package:radioaktywne/models/ra_media.dart';
+import 'package:radioaktywne/models/ra_model.dart';
 
-  /// Creates a [PlytaTygodniaInfo] object from a given Json map.
-  PlytaTygodniaInfo.fromJson(Map<String, dynamic> jsonData)
-      : artist = jsonData['acf']['artist'] as String,
-        title = jsonData['acf']['title'] as String,
-        description = jsonData['acf']['description'] as String,
-        imageTag = (jsonData['acf']['image'] as int).toString();
+class PlytaTygodnia extends RAModelWithImage {
+  const PlytaTygodnia({
+    required super.id,
+    required this.artist,
+    required this.title,
+    required this.description,
+    required super.image,
+  });
+
+  String get imagePath => image.largest;
 
   final String artist;
   final String title;
   final String description;
-  String imageTag;
+}
 
-  bool get isNotEmpty =>
-      artist != '' || title != '' || description != '' || imageTag != '';
-
+class PlytaTygodniaFactory extends RAModelWithImageFactory<PlytaTygodnia> {
   @override
-  String toString() {
-    return '''
-    Plyta tygodnia {
-      artist: `$artist`,
-      title: `$title`, 
-      description: `$description`,
-    }
-    ''';
-  }
+  PlytaTygodnia fromJson(Json json, Json? imageJson) => PlytaTygodnia(
+        id: json['id'] as int,
+        artist: json['acf']['artist'] as String,
+        title: json['acf']['title'] as String,
+        description: json['acf']['description'] as String,
+        image: RAImage.fromJson(json, imageJson),
+      );
 }
