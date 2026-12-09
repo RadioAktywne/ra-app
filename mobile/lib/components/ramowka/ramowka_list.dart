@@ -3,6 +3,7 @@ import 'dart:math';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:logging/logging.dart';
 import 'package:radioaktywne/components/ra_list_widget.dart';
@@ -16,6 +17,7 @@ import 'package:radioaktywne/pages/ra_error_page.dart';
 import 'package:radioaktywne/ra_logger.dart';
 import 'package:radioaktywne/resources/day.dart';
 import 'package:radioaktywne/resources/ra_page_constraints.dart';
+import 'package:radioaktywne/router/ra_routes.dart';
 
 /// Widget representing a list of Ramowka entries.
 class RamowkaList extends StatelessWidget {
@@ -153,7 +155,9 @@ class RamowkaListItem extends StatelessWidget {
           Expanded(
             flex: 6,
             child: RaSplash(
-              onPressed: () {}, // TODO: navigation to this audition's page
+              onPressed: () => context.push(
+                RaRoutes.broadcastId(info.broadcastId),
+              ),
               child: Text(
                 info.title,
                 style: context.textStyles.textSmallWhite,
