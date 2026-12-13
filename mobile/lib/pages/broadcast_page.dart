@@ -4,7 +4,7 @@ import 'package:radioaktywne/pages/templates/ra_page_template.dart';
 import 'package:radioaktywne/resources/fetch_utils.dart';
 import 'package:radioaktywne/resources/ra_links.dart';
 
-/// Page displaying a single article.
+/// Page displaying a single broadcast.
 class BroadcastPage extends StatelessWidget {
   const BroadcastPage({super.key, required this.id});
 
