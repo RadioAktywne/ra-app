@@ -10,6 +10,7 @@ class Ramowka extends RAModel implements Comparable<Ramowka> {
     required this.startTime,
     required this.endTime,
     required this.day,
+    required this.broadcastId,
   });
 
   Ramowka.empty()
@@ -17,12 +18,14 @@ class Ramowka extends RAModel implements Comparable<Ramowka> {
         startTime = '',
         endTime = '',
         day = Day.today(),
+        broadcastId = -1,
         super(id: -1);
 
   final String title;
   final String startTime;
   final String endTime;
   final Day day;
+  final int broadcastId;
 
   @override
   int compareTo(Ramowka other) => startTime.compareTo(other.startTime);
@@ -31,11 +34,13 @@ class Ramowka extends RAModel implements Comparable<Ramowka> {
 class RamowkaFactory extends RAModelFactory<Ramowka> {
   @override
   Ramowka fromJson(Json json) => Ramowka(
-      id: json['id'] as int,
-      title: _parseTitle(json['title']['rendered'] as String),
-      startTime: _parseTime(json['acf']['start_time'] as String),
-      endTime: _parseTime(json['acf']['end_time'] as String),
-      day: Day.fromString(json['acf']['day'] as String));
+        id: json['id'] as int,
+        title: _parseTitle(json['title']['rendered'] as String),
+        startTime: _parseTime(json['acf']['start_time'] as String),
+        endTime: _parseTime(json['acf']['end_time'] as String),
+        day: Day.fromString(json['acf']['day'] as String),
+        broadcastId: json['acf']['show'] as int,
+      );
 
   /// Parses time string to the required format
   static String _parseTime(String time) =>
