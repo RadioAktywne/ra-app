@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math';
 
 import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
@@ -42,13 +43,13 @@ class RamowkaList extends StatelessWidget {
   static String get _currentTime =>
       DateFormat(DateFormat.HOUR24_MINUTE).format(DateTime.now());
 
-  static bool _timeChecks(RamowkaInfo e) =>
+  static bool _timeChecks(Ramowka e) =>
       _currentTime.compareTo(e.startTime) <= 0 ||
       _currentTime.compareTo(e.endTime) <= 0;
 
-  Future<List<RamowkaInfo>> _fetchRamowka() async {
+  Future<List<Ramowka>> _fetchRamowka() async {
     try {
-      final data = await fetchRamowka(timeout: timeout);
+      final data = await fetchRamowka();
 
       final ramowka = _parseRamowka(
         data,
@@ -63,37 +64,36 @@ class RamowkaList extends StatelessWidget {
     }
   }
 
-  /// Adds [RamowkaInfo] entries from the next day
-  /// if it's past 20:00, or empty [RamowkaInfo] elements
+  /// Adds [Ramowka] entries from the next day
+  /// if it's past 20:00, or empty [Ramowka] elements
   /// to complete [ramowka] to [rows] number of elements.
-  List<RamowkaInfo> _completeRamowka(
-    Iterable<RamowkaInfo> data,
-    List<RamowkaInfo> ramowka,
+  List<Ramowka> _completeRamowka(
+    Iterable<Ramowka> data,
+    List<Ramowka> ramowka,
   ) {
     final ramowkaTomorrow =
         (ramowka.length < rows && _currentTime.compareTo('20:00') >= 0)
             ? _parseRamowka(data, Day.tomorrow())
-            : <RamowkaInfo>[];
+            : <Ramowka>[];
 
     final times = rows - ramowka.length;
-    for (var i = 0; i < times; i++) {
-      try {
-        ramowka.add(ramowkaTomorrow[i]);
-      } catch (e, stackTrace) {
-        RALogger.log(Level.WARNING, '$stackTrace: $e');
-        ramowka.add(RamowkaInfo.empty());
-      }
+    var i = 0;
+    for (i = 0; i < min(times, ramowkaTomorrow.length); i++) {
+      ramowka.add(ramowkaTomorrow[i]);
+    }
+    for (i = ramowkaTomorrow.length; i < times; i++) {
+      ramowka.add(Ramowka.empty());
     }
 
     return ramowka;
   }
 
   /// Parse data to a list of current and future
-  /// [RamowkaInfo] entries from the current day.
-  List<RamowkaInfo> _parseRamowka(
-    Iterable<RamowkaInfo> data,
+  /// [Ramowka] entries from the current day.
+  List<Ramowka> _parseRamowka(
+    Iterable<Ramowka> data,
     Day day, {
-    bool Function(RamowkaInfo)? additionalChecks,
+    bool Function(Ramowka)? additionalChecks,
   }) =>
       data
           .where((e) => e.day == day)
@@ -103,9 +103,9 @@ class RamowkaList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RefreshableFetchWidget(
-      defaultData: const <RamowkaInfo>[],
+      defaultData: const <Ramowka>[],
       onFetch: _fetchRamowka,
-      hasData: (ramowka) => ramowka.isNotEmpty,
+      hasData: (ramowka) => ramowka?.isNotEmpty ?? false,
       loadingBuilder: (context, snapshot) => SizedBox(
         height: height,
         child: const RaProgressIndicator(),
@@ -139,7 +139,7 @@ class RamowkaListItem extends StatelessWidget {
     required this.rowHeight,
   });
 
-  final RamowkaInfo info;
+  final Ramowka info;
   final double rowHeight;
 
   @override

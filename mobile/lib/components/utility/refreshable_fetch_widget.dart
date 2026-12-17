@@ -4,28 +4,22 @@ import 'package:radioaktywne/components/utility/ra_refresh_indicator.dart';
 
 typedef AsyncValueGetter<T> = Future<T> Function();
 
-/// A widget that can be used to easily build elements
-/// that pull data from an async source and need to be
-/// able to be refreshed.
+/// A widget that can be used to easily build elements that pull data from an
+/// async source and need to be able to be refreshed.
 ///
-/// For this widget to work, the widgets built by
-/// [builder] and [errorBuilder] _have to_ be
-/// [Scrollable], e.g. a [ListView] or a
-/// [SingleChildScrollView], so that they
-/// can be refreshed.
+/// For this widget to work, the widgets built by [builder] and [errorBuilder]
+/// _have to_ be [Scrollable], e.g. a [ListView] or a [SingleChildScrollView],
+/// so that they can be refreshed.
 class RefreshableFetchWidget<T> extends HookWidget {
   const RefreshableFetchWidget({
     super.key,
-    required this.defaultData,
     required this.onFetch,
     required this.loadingBuilder,
     required this.errorBuilder,
     required this.builder,
-    required this.hasData,
+    this.defaultData,
+    this.hasData,
   });
-
-  /// The default value of the data that is going to be fetched.
-  final T defaultData;
 
   /// An async source of the data.
   ///
@@ -43,53 +37,59 @@ class RefreshableFetchWidget<T> extends HookWidget {
   /// successfully loading the data.
   final Widget Function(BuildContext, T) builder;
 
+  /// The default value of the data that is going to be fetched.
+  final T? defaultData;
+
   /// Determines if the data was successfully loaded.
-  final bool Function(T) hasData;
+  final bool Function(T?)? hasData;
 
   @override
   Widget build(BuildContext context) {
-    final data = _useRefreshableFetchController(defaultData, onFetch);
+    final data = _useRefreshableFetchController<T>(defaultData, onFetch);
 
     return RaRefreshIndicator(
       onRefresh: () async => data.state.value = await onFetch(),
-      child: data.snapshot.connectionState == ConnectionState.waiting
-          ? loadingBuilder(context, data.snapshot)
-          : _decideVariant(context, data),
+      child: _childState(context, data),
     );
   }
 
-  /// Decides, which variant of child to render
-  /// based on the snapshot and the provided function
-  Widget _decideVariant(
+  /// Decides, which variant of child to render based on the snapshot and the
+  /// provided `hasData` function.
+  Widget _childState(
     BuildContext context,
     _RefreshableFetchController<T> data,
   ) {
-    if (hasData(data.state.value)) {
-      return builder(context, data.state.value);
+    if (data.snapshot.connectionState == ConnectionState.waiting) {
+      return loadingBuilder(context, data.snapshot);
+    }
+
+    final value = data.state.value;
+    final check = hasData ?? (v) => v != null;
+
+    if (value != null && check(value)) {
+      return builder(context, value);
     }
     return errorBuilder(context);
   }
 }
 
-/// Sets up hooks needed for fetching, loading and
-/// re-fetching data.
+/// Sets up hooks needed for fetching, loading and re-fetching data.
 ///
-/// This function is a hook and should be used as such -
-/// at the top of the widget's `build()` function.
+/// This function is a hook and should be used as such - at the top of the
+/// widget's `build()` function.
 ///
-/// [defaultValue] - default value of the fetched data.
-///
+/// [defaultValue] - default value of the fetched data
 /// [fetchFunction] - function for fetching and re-fetching data
 _RefreshableFetchController<T> _useRefreshableFetchController<T>(
-  T defaultValue,
+  T? defaultValue,
   AsyncValueGetter<T> fetchFunction,
 ) {
-  final state = useState(defaultValue);
+  final state = useState<T?>(defaultValue);
   final future = useMemoized(fetchFunction);
   final snapshot = useFuture(future);
 
-  /// Called only on the first time the widget
-  /// is rendered, because of the empty list argument.
+  /// Called only on the first time the widget is rendered, because of the empty
+  /// list argument.
   useEffect(
     () {
       future.then((e) => state.value = e);
@@ -105,14 +105,14 @@ _RefreshableFetchController<T> _useRefreshableFetchController<T>(
   );
 }
 
-/// A simple hook wrapper used for controlling
-/// the state of [RefreshableFetchWidget] widget.
+/// A simple hook wrapper used for controlling the state of the
+/// [RefreshableFetchWidget].
 class _RefreshableFetchController<T> {
   const _RefreshableFetchController({
     required this.state,
     required this.snapshot,
   });
 
-  final ValueNotifier<T> state;
+  final ValueNotifier<T?> state;
   final AsyncSnapshot<T> snapshot;
 }

@@ -3,27 +3,24 @@ import 'package:go_router/go_router.dart';
 import 'package:radioaktywne/components/utility/lazy_loaded_grid_view.dart';
 import 'package:radioaktywne/extensions/extensions.dart';
 import 'package:radioaktywne/models/article_info.dart';
-import 'package:radioaktywne/resources/fetch_data.dart';
+import 'package:radioaktywne/resources/fetch_utils.dart';
 import 'package:radioaktywne/resources/ra_links.dart';
 import 'package:radioaktywne/router/ra_routes.dart';
 
 /// Allows browsing articles.
-class ArticleSelectionPage extends StatelessWidget {
-  const ArticleSelectionPage({
+class ArticlesPage extends StatelessWidget {
+  const ArticlesPage({
     super.key,
     this.perPage = 16,
-    this.timeout = const Duration(seconds: 15),
   });
 
   final int perPage;
 
-  final Duration timeout;
-
   @override
   Widget build(BuildContext context) {
     return LazyLoadedGridView(
-      fetchPage: (page) {
-        final pageUri = Uri.https(
+      fetchPage: (page) => fetchRAModelList<Article>(
+        Uri.https(
           RaApi.baseUrl,
           RaApi.endpoints.posts,
           {
@@ -31,12 +28,12 @@ class ArticleSelectionPage extends StatelessWidget {
             'page': page,
             'per_page': perPage,
           }.valuesToString(),
-        );
-        return fetchList(pageUri, ArticleInfo.fromJson, timeout: timeout);
-      },
+        ),
+        ArticleFactory(),
+      ),
       itemBuilder: (article) => LazyLoadedGridViewItem(
         title: article.title,
-        thumbnailPath: article.mediumLarge,
+        thumbnailPath: article.thumbnailPath,
       ),
       onItemTap: (article, index) =>
           context.push(RaRoutes.articleId(article.id)),

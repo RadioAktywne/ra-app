@@ -3,11 +3,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:radioaktywne/components/ra_player/ra_player_handler.dart';
 
 class AudioHandlerCubit extends Cubit<RaPlayerHandler> {
-  /*
-  initializing AudioHandlerCubit with null because proper init is asynchronous,
-  but cubit init has to be synchronous, so it needs something to store
-   */
-  AudioHandlerCubit({required MediaItem initialMedia}) : super(RaPlayerHandler(mediaItem: initialMedia)) {
+  AudioHandlerCubit({required MediaItem initialMedia})
+      : super(RaPlayerHandler(mediaItem: initialMedia)) {
     initAudioHandler(initialMedia);
   }
 

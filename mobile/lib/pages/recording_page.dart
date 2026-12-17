@@ -1,7 +1,6 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:logging/logging.dart';
 import 'package:radioaktywne/components/ra_image.dart';
 import 'package:radioaktywne/components/ra_playbutton.dart';
 import 'package:radioaktywne/components/ra_player/ra_player_handler.dart';
@@ -9,59 +8,25 @@ import 'package:radioaktywne/components/ra_player/ra_player_recources.dart';
 import 'package:radioaktywne/extensions/extensions.dart';
 import 'package:radioaktywne/models/recording_info.dart';
 import 'package:radioaktywne/pages/templates/ra_page_template.dart';
-import 'package:radioaktywne/ra_logger.dart';
-import 'package:radioaktywne/resources/fetch_data.dart';
+import 'package:radioaktywne/resources/fetch_utils.dart';
 import 'package:radioaktywne/resources/ra_links.dart';
 import 'package:radioaktywne/resources/resources.dart';
 import 'package:radioaktywne/state/audio_handler_cubit.dart';
 
 /// Page displaying a single recording.
-class SingleRecordingPage extends StatelessWidget {
-  const SingleRecordingPage({super.key, required this.rec});
+class RecordingPage extends StatelessWidget {
+  const RecordingPage({super.key, required this.id});
 
-  final RecordingInfo rec;
+  final int id;
 
-  Future<RecordingInfo> fetchRecordingDetails() async {
-    if (int.tryParse(rec.fullImagePath) != null) {
-      try {
-        rec.fullImagePath = await fetchObject(
-          Uri.https(
-            RaApi.baseUrl,
-            '${RaApi.endpoints.media}/${rec.fullImagePath}',
-          ),
-          (jsonData) => jsonData['media_details']['sizes']['full']['source_url']
-              as String,
-        );
-      } catch (e, stackTrace) {
-        rec.fullImagePath = 'assets/defaultMedia.png';
-        RALogger.log(Level.WARNING, '$stackTrace: $e');
-      }
-    }
-    if (int.tryParse(rec.recordingPath) != null) {
-      try {
-        final (recordingPath, duration) = await fetchObject(
-          Uri.https(
-              RaApi.baseUrl, '${RaApi.endpoints.media}/${rec.recordingPath}'),
-          (jsonData) => (
-            jsonData['source_url'] as String,
-            Duration(seconds: jsonData['media_details']['length'] as int)
-          ),
-        );
-        rec.recordingPath = recordingPath;
-        rec.duration = duration;
-      } catch (e, stackTrace) {
-        // TODO: just skip faulty audition?
-        RALogger.log(Level.WARNING, '$stackTrace: $e');
-      }
-    }
-    return Future.value(rec);
-  }
+  Uri get _recordingUri =>
+      Uri.https(RaApi.baseUrl, '${RaApi.endpoints.recording}/$id');
 
   Future<void> _playButtonAction(
     BuildContext context,
     RaPlayerHandler audioHandler,
     MediaKind mediaKind,
-    RecordingInfo recording,
+    Recording recording,
     bool isCurrent,
     bool isPlaying,
   ) async {
@@ -91,11 +56,12 @@ class SingleRecordingPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return RaPageTemplate(
-      onFetch: fetchRecordingDetails,
-      defaultData: RecordingInfo.empty(),
-      hasData: (recording) => recording.isNotEmpty,
+      onFetch: () => fetchRAModel<Recording>(
+        _recordingUri,
+        const RecordingFactory(),
+      ),
       itemBuilder: (recording) => RaPageTemplateItem(
-        imagePath: recording.fullImagePath,
+        imagePath: recording.imagePath,
         title: recording.title,
         content: recording.description,
       ),
@@ -112,7 +78,7 @@ class SingleRecordingPage extends StatelessWidget {
                 radius: 1.6,
               ),
             ),
-            child: RaImage(imageUrl: recording.fullImagePath),
+            child: RAImageWidget(imageUrl: recording.imagePath),
           ),
           BlocBuilder<AudioHandlerCubit, RaPlayerHandler>(
             builder: (context, audioHandler) => ValueListenableBuilder(

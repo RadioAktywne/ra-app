@@ -1,51 +1,28 @@
-import 'package:radioaktywne/resources/ra_links.dart';
+import 'package:radioaktywne/models/ra_json_utils.dart';
+import 'package:radioaktywne/models/ra_media.dart';
+import 'package:radioaktywne/models/ra_model.dart';
 
-/// Information about a single article.
-class ArticleInfo {
-  /// Creates an empty [ArticleInfo] object.
-  ArticleInfo.empty()
-      : id = -1,
-        title = '',
-        content = '',
-        thumbnail = '',
-        mediumLarge = '',
-        fullImage = '';
+class Article extends RAModelWithImage {
+  const Article({
+    required super.id,
+    required super.image,
+    required this.title,
+    required this.content,
+  });
 
-  /// Creates a [ArticleInfo] object from a given Json map.
-  ArticleInfo.fromJson(Map<String, dynamic> jsonData)
-      : id = jsonData['id'] as int,
-        title = jsonData['title']['rendered'] as String,
-        content = jsonData['content']['rendered'] as String,
-        thumbnail = (jsonData['_embedded']['wp:featuredmedia']?[0]['media_details']['sizes']['thumbnail']
-                ?['source_url'] ??
-            jsonData['_embedded']['wp:featuredmedia']?[0]['media_details']['sizes']['full']['source_url'] ??
-            RaApi.defaultImageUrl) as String,
-        mediumLarge = (jsonData['_embedded']['wp:featuredmedia']?[0]['media_details']['sizes']['medium_large']
-                ?['source_url'] ??
-            jsonData['_embedded']['wp:featuredmedia']?[0]['media_details']['sizes']['full']['source_url'] ??
-            RaApi.defaultImageUrl) as String,
-        fullImage = (jsonData['_embedded']['wp:featuredmedia']?[0]['media_details']['sizes']['full']['source_url'] ??
-            RaApi.defaultImageUrl) as String;
+  String get thumbnailPath => image.smallest;
+  String get imagePath => image.largest;
 
-  final int id;
   final String title;
   final String content;
-  final String thumbnail;
-  final String mediumLarge;
-  final String fullImage;
+}
 
-  bool get isNotEmpty => title.isNotEmpty && content.isNotEmpty;
-
+class ArticleFactory extends RAModelWithImageFactory<Article> {
   @override
-  String toString() {
-    return '''
-    ArticleInfo {
-      title: `$title`, 
-      content: `$content`,
-      thumbnail: `$thumbnail`,
-      'mediumLarge: `$mediumLarge`,
-      fullImage: `$fullImage`,
-    }
-    ''';
-  }
+  Article fromJson(Json json, Json? imageJson) => Article(
+        id: json['id'] as int,
+        title: json['title']['rendered'] as String,
+        content: json['content']['rendered'] as String,
+        image: RAImage.fromJson(json, imageJson),
+      );
 }

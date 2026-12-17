@@ -8,8 +8,8 @@ import 'package:radioaktywne/components/utility/ra_progress_indicator.dart';
 import 'package:radioaktywne/extensions/extensions.dart';
 import 'package:radioaktywne/network/http.dart';
 
-class RaImage extends StatelessWidget {
-  const RaImage({
+class RAImageWidget extends StatelessWidget {
+  const RAImageWidget({
     super.key,
     required this.imageUrl,
   });
