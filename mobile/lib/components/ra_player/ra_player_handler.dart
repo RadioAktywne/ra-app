@@ -1,7 +1,6 @@
 import 'package:audio_service/audio_service.dart';
 import 'package:flutter/foundation.dart';
 import 'package:just_audio/just_audio.dart';
-import 'package:logging/logging.dart';
 import 'package:radioaktywne/components/ra_player/ra_player_recources.dart';
 import 'package:radioaktywne/components/ra_player/stream_title_workaround.dart';
 import 'package:radioaktywne/ra_logger.dart';
@@ -25,8 +24,8 @@ class RaPlayerHandler extends BaseAudioHandler with SeekHandler {
     _player.icyMetadataStream.listen((event) {
       final streamName = event?.headers?.name ?? '';
       final streamTitle = event?.info?.title ?? '';
-      RALogger.log(Level.INFO, 'stream name: $streamName');
-      RALogger.log(Level.INFO, 'stream title: $streamTitle');
+      RALogger.info('stream name: $streamName');
+      RALogger.info('stream title: $streamTitle');
 
       var mediaItemValue = this.mediaItem.value ?? _mediaItem;
       if (streamName.isNotEmpty) {
@@ -45,7 +44,9 @@ class RaPlayerHandler extends BaseAudioHandler with SeekHandler {
     _player.positionStream.listen((position) {
       final oldState = progress.value;
       progress.value = ProgressBarState(
-        current: position == Duration.zero && oldState.current > position ? oldState.current : position,
+        current: position == Duration.zero && oldState.current > position
+            ? oldState.current
+            : position,
         buffered: oldState.buffered,
         total: oldState.total,
       );
@@ -108,7 +109,8 @@ class RaPlayerHandler extends BaseAudioHandler with SeekHandler {
 
   void switchPlayerKind() => playerKind.value = playerKind.value.opposite;
 
-  Stream<bool> get playing => playbackState.map((state) => state.playing).distinct();
+  Stream<bool> get playing =>
+      playbackState.map((state) => state.playing).distinct();
 
   /// export icyMetadata (may become handy at some point)
   // Stream<IcyMetadata?> get icyMetadata => _player.icyMetadataStream;
@@ -131,7 +133,9 @@ class RaPlayerHandler extends BaseAudioHandler with SeekHandler {
       case MediaKind.recording:
         final currentPosition = progress.value.current;
         await _player.seek(
-          currentPosition >= (_mediaItem.duration ?? Duration.zero) ? Duration.zero : currentPosition,
+          currentPosition >= (_mediaItem.duration ?? Duration.zero)
+              ? Duration.zero
+              : currentPosition,
         );
         streamTitleWorkaround.playerStopped();
     }

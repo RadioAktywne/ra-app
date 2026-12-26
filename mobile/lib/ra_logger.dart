@@ -16,7 +16,10 @@ class RALogger {
     logger = Logger.root;
   }
 
-  static void log(Level level, String message) {
+  static void warn(String message) => _log(Level.WARNING, message);
+  static void info(String message) => _log(Level.INFO, message);
+
+  static void _log(Level level, String message) {
     if (kDebugMode && logger == null) {
       setup();
     }
