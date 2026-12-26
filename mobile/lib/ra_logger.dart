@@ -24,6 +24,6 @@ class RALogger {
       setup();
     }
 
-    logger!.log(level, message);
+    logger!.log(level, 'RADIOAKTYWNE: $message');
   }
 }

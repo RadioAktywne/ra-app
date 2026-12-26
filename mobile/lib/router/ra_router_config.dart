@@ -42,8 +42,9 @@ final raRouter = GoRouter(
         ),
         GoRoute(
           path: RaRoutes.article,
-          builder: (context, state) =>
-              ArticlePage(id: int.parse(state.pathParameters['id']!)),
+          builder: (context, state) => ArticlePage(
+            handle: ArticleHandle.fromPathId(state.pathParameters['id']!),
+          ),
         ),
         GoRoute(
           path: RaRoutes.ramowka,

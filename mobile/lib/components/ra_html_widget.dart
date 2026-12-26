@@ -1,10 +1,14 @@
 import 'package:flutter/widgets.dart';
 import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:go_router/go_router.dart';
+import 'package:html/dom.dart' as html;
 import 'package:radioaktywne/components/ra_image.dart';
 import 'package:radioaktywne/components/utility/ra_progress_indicator.dart';
 import 'package:radioaktywne/extensions/extensions.dart';
 import 'package:radioaktywne/pages/ra_error_page.dart';
 import 'package:radioaktywne/ra_logger.dart';
+import 'package:radioaktywne/resources/resources.dart';
+import 'package:radioaktywne/router/ra_routes.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
 class RAHtmlWidget extends StatelessWidget {
@@ -45,8 +49,49 @@ class RAHtmlWidget extends StatelessWidget {
           }
         }
 
+        if (element.localName == 'blockquote' &&
+            element.children.isNotEmpty &&
+            element.children[0].localName == 'a') {
+          return _CustomBlockQuote(element: element);
+        }
+
         return null;
       },
+    );
+  }
+}
+
+class _CustomBlockQuote extends StatelessWidget {
+  const _CustomBlockQuote({required this.element});
+
+  final html.Element element;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = element.children[0];
+    final url = Uri.parse(a.attributes['href'] ?? '');
+    final slug =
+        url.pathSegments.where((segment) => segment.isNotEmpty).lastOrNull;
+    return GestureDetector(
+      onTap: () => context.push(RaRoutes.articleSlug(slug!)),
+      child: Container(
+        width: double.infinity,
+        decoration: BoxDecoration(
+          color: context.colors.backgroundLightSecondary,
+          border: Border(
+            left: BorderSide(
+              color: context.colors.backgroundDark,
+              width: 5,
+            ),
+          ),
+        ),
+        padding: const EdgeInsets.all(5),
+        child: Text(
+          htmlUnescape.convert(a.innerHtml),
+          style: context.textStyles.textParagraph,
+          softWrap: true,
+        ),
+      ),
     );
   }
 }

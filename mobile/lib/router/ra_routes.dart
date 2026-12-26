@@ -15,6 +15,7 @@ abstract class RaRoutes {
   static const radioPerson = '/radioPerson/:id';
 
   static String articleId(int id) => '/article/$id';
+  static String articleSlug(String slug) => '/article/$slug';
   static String recordingId(int id) => '/recording/$id';
   static String broadcastId(int id) => '/broadcast/$id';
   static String radioPersonId(int id) => '/radioPerson/$id';
