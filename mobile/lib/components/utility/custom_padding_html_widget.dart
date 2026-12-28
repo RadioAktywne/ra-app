@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_widget_from_html/flutter_widget_from_html.dart';
+import 'package:radioaktywne/components/ra_html_widget.dart';
 
 class CustomPaddingHtmlWidget extends StatelessWidget {
   const CustomPaddingHtmlWidget({
@@ -22,7 +22,7 @@ class CustomPaddingHtmlWidget extends StatelessWidget {
       child: SelectionArea(
         child: DefaultTextStyle(
           style: style,
-          child: HtmlWidget(htmlContent),
+          child: RAHtmlWidget(htmlContent),
         ),
       ),
     );

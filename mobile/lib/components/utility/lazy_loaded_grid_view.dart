@@ -2,7 +2,6 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:leancode_hooks/leancode_hooks.dart';
-import 'package:logging/logging.dart';
 import 'package:radioaktywne/components/utility/color_shadowed_card.dart';
 import 'package:radioaktywne/components/utility/image_with_overlay.dart';
 import 'package:radioaktywne/components/utility/ra_progress_indicator.dart';
@@ -139,10 +138,10 @@ _LazyLoadingController<T> _useLazyLoadingController<T>(
         hasMore.value = false;
       }
     } on TimeoutException catch (e, stackTrace) {
-      RALogger.log(Level.WARNING, '$stackTrace: $e');
+      RALogger.warn('$stackTrace: $e');
       hasError.value = true;
     } catch (e, stackTrace) {
-      RALogger.log(Level.WARNING, '$stackTrace: $e');
+      RALogger.warn('$stackTrace: $e');
       hasError.value = true;
       hasMore.value = false;
     } finally {

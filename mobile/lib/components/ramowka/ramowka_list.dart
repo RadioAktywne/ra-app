@@ -5,7 +5,6 @@ import 'package:collection/collection.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
-import 'package:logging/logging.dart';
 import 'package:radioaktywne/components/ra_list_widget.dart';
 import 'package:radioaktywne/components/ramowka/fetch_ramowka.dart';
 import 'package:radioaktywne/components/utility/ra_progress_indicator.dart';
@@ -61,7 +60,7 @@ class RamowkaList extends StatelessWidget {
 
       return _completeRamowka(data, ramowka);
     } on TimeoutException catch (e, stackTrace) {
-      RALogger.log(Level.WARNING, '$stackTrace: $e');
+      RALogger.warn('$stackTrace: $e');
       return [];
     }
   }

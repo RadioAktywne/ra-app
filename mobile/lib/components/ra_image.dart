@@ -14,6 +14,10 @@ class RAImageWidget extends StatelessWidget {
     required this.imageUrl,
   });
 
+  const RAImageWidget.empty({super.key}) : imageUrl = _defaultImageUrl;
+
+  static const _defaultImageUrl = 'assets/defaultMedia.png';
+
   /// network link, `file://` or even `assets/`
   final String imageUrl;
 
@@ -39,7 +43,7 @@ class RAImageWidget extends StatelessWidget {
                         child: const RaProgressIndicator(),
                       ),
             errorBuilder: (context, child, loadingProgress) => Center(
-              child: Image.asset('assets/defaultMedia.png'),
+              child: Image.asset(_defaultImageUrl),
             ),
           );
   }
